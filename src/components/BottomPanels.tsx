@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { formatMs } from '../domain/clock';
 import { describeSource } from '../domain/impact';
+import { fmt } from '../domain/rgbw';
 import { ATTR_LABEL, ATTRS, AttrSource, ResolvedCue } from '../domain/types';
 import { Workbench } from '../domain/workbench';
 import { download } from '../util/download';
+import { RgbwPanel } from './RgbwPanel';
 
-type TabKey = 'provenance' | 'recalls' | 'frames' | 'cost' | 'impact';
+type TabKey = 'provenance' | 'recalls' | 'frames' | 'cost' | 'impact' | 'rgbw';
 
 export function BottomPanels({ wb }: { wb: Workbench }) {
   const [tab, setTab] = useState<TabKey>('provenance');
@@ -13,6 +15,7 @@ export function BottomPanels({ wb }: { wb: Workbench }) {
     ['provenance', '来源解释'],
     ['recalls', '调用日志'],
     ['frames', '帧记录'],
+    ['rgbw', 'RGBW四路模拟'],
     ['cost', '存储代价'],
     ['impact', '影响报告'],
   ];
@@ -31,6 +34,7 @@ export function BottomPanels({ wb }: { wb: Workbench }) {
       {tab === 'provenance' && <ProvenancePanel wb={wb} />}
       {tab === 'recalls' && <RecallLogPanel wb={wb} />}
       {tab === 'frames' && <FramesPanel wb={wb} />}
+      {tab === 'rgbw' && <RgbwPanel key={wb.loadEpoch} wb={wb} />}
       {tab === 'cost' && <CostPanel wb={wb} />}
       {tab === 'impact' && <ImpactPanel wb={wb} />}
     </section>
@@ -186,7 +190,8 @@ function FramesPanel({ wb }: { wb: Workbench }) {
         </span>
       </div>
       <p className="dim">
-        每帧记录模拟时刻、原因、总控与每灯「基础→显示」值；与屏幕同一时刻的读数一致，可对照核对。
+        每帧记录模拟时刻、原因、总控与每灯「基础→显示」值，以及 RGBW
+        的当帧目标/校准/驱动/还原；与屏幕同一时刻的读数一致，可对照复核。
       </p>
       <table className="frames">
         <thead>
@@ -197,6 +202,7 @@ function FramesPanel({ wb }: { wb: Workbench }) {
             {wb.fixtures.map((f) => (
               <th key={f.id}>{f.name}</th>
             ))}
+            <th>RGBW 当帧（目标 → R/G/B/W 驱动）</th>
           </tr>
         </thead>
         <tbody>
@@ -214,11 +220,33 @@ function FramesPanel({ wb }: { wb: Workbench }) {
                   />
                 </td>
               ))}
+              <td className="rgbw-cell">{renderRgbwCell(fr.rgbw)}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function renderRgbwCell(s: Workbench['frames'][number]['rgbw']) {
+  if (!s) return <span className="dim">—</span>;
+  if (!s.reachable)
+    return (
+      <span className="error" title={s.reason ?? ''}>
+        不可达
+      </span>
+    );
+  const t = `(${fmt(s.target.r, 2)},${fmt(s.target.g, 2)},${fmt(s.target.b, 2)})`;
+  const d = s.drive!.map((v) => fmt(v, 2)).join(',');
+  return (
+    <span className="mono" title={`校准已随帧保存；乘回误差 ${fmt(Math.max(...s.residual!), 6)}`}>
+      {t} → [{d}]
+      <br />
+      <span className="dim">
+        ∑{fmt(s.totalDrive, 2)} · 余量{fmt(s.headroom, 2)}
+      </span>
+    </span>
   );
 }
 

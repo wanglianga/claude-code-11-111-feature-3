@@ -348,3 +348,86 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- RGBW 四路模拟面板 ---- */
+.rgbw-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.rgbw-col {
+  border: 1px solid #1d2540;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #0c1120;
+  min-width: 0;
+}
+.rgbw-pending {
+  background: #3a2c10;
+  border: 1px solid #7a5a1e;
+  color: #ffd479;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.rgbw-fade-tag {
+  margin: 6px 0;
+}
+button.linkish {
+  background: none;
+  border: none;
+  color: #7fb0ff;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+table.matrix input {
+  width: 78px;
+  text-align: center;
+}
+table.matrix th,
+table.matrix td {
+  font-size: 12.5px;
+}
+.rgbw-result {
+  margin-top: 14px;
+  border-top: 1px solid #1d2540;
+  padding-top: 10px;
+}
+.faders {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 8px 0;
+}
+.fader {
+  border: 1px solid #1d2540;
+  border-radius: 8px;
+  padding: 8px;
+  background: #0c1120;
+}
+.fader-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.fader input[type='range'] {
+  width: 100%;
+  min-width: 0;
+}
+.rgbw-metrics {
+  gap: 18px;
+}
+.rgbw-sw {
+  width: 16px;
+  height: 16px;
+}
+.rgbw-cell {
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .rgbw-grid,
+  .faders {
+    grid-template-columns: 1fr;
+  }
+}
